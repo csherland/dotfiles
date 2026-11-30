@@ -29,7 +29,6 @@ packages:
       - "direnv"
       - "git-delta"
     casks:
-      - "alfred"
       - "ghostty"
       - "nikitabobko/tap/aerospace"
       - "spotify"
