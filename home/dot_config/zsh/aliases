@@ -49,10 +49,14 @@ tmux() {
   fi
 }
 
-# et speaks its own protocol and never reads ~/.ssh/config, so the `SetEnv TERM`
-# that normalizes ssh doesn't apply -- it forwards TERM=xterm-ghostty verbatim and
-# remote tmux dies with "open terminal failed: missing or unsuitable terminal".
-# Send a TERM every host already has terminfo for; local TERM stays untouched.
-et() {
-  TERM=xterm-256color command et "$@"
-}
+# Remote hosts have no xterm-ghostty terminfo, so forwarding it verbatim kills remote
+# tmux with "open terminal failed: missing or unsuitable terminal". Downgrade at each
+# transport rather than in ~/.ssh/config: dotsync2 has that path in its include list and
+# rewrites it from a snapshot, silently dropping any `SetEnv TERM`. Wrapping the entry we
+# actually type is what works -- `dev` spawns et itself, so wrapping et alone misses it.
+# Local TERM stays xterm-ghostty, keeping nvim undercurl here. Add new remote tools to
+# the list; the gap is invoking one from a non-interactive shell, which skips this file.
+for _term_downgrade in ssh et dev; do
+  eval "${_term_downgrade}() { TERM=xterm-256color command ${_term_downgrade} \"\$@\" }"
+done
+unset _term_downgrade
