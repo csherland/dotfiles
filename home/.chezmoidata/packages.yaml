@@ -36,3 +36,4 @@ packages:
     personal_casks:
       - "tailscale-app"
       - "notion"
+      - "handy"
